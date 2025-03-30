@@ -2,7 +2,7 @@
 
 El HMI (Interfaz Hombre-Máquina) fue diseñado con el objetivo de proporcionar una herramienta visual interactiva que permita al usuario **supervisar, controlar y diagnosticar en tiempo real** el funcionamiento del sistema automatizado de preparación de café. Su propósito es facilitar la **comprensión y validación** del proceso automatizado, asegurando que cada etapa sea monitoreada y ejecutada correctamente, y que cualquier fallo pueda ser identificado y corregido con rapidez.
 
-### 🔍 ¿Por qué se desarrolló en CODESYS?
+### ¿Por qué se desarrolló en CODESYS?
 
 El desarrollo del HMI se realizó en **CODESYS** (Control Development System) debido a las siguientes razones técnicas y funcionales:
 
@@ -99,3 +99,112 @@ Dispuestos en una fila horizontal cerca del centro superior de la pantalla. Cada
 4. Al finalizar:
    - Se incrementa `VASOS_SERVIDOS`.
    - El sistema vuelve al estado inicial, esperando nuevo ciclo.
+## 3. Diseño gráfico del HMI
+
+El diseño gráfico del HMI fue cuidadosamente estructurado para facilitar la operación por parte del usuario, ofreciendo una interfaz limpia, jerarquizada y funcional. Cada componente fue ubicado estratégicamente para representar visualmente el flujo lógico del proceso automatizado de preparación de café.
+
+### 3.1 Estructura general de la interfaz
+
+La pantalla de visualización está organizada de forma **horizontal y centrada**, dividiendo las funciones principales en bloques bien diferenciados:
+
+- **Zona izquierda**: contiene el botón de inicio del proceso.
+- **Zona central superior**: contiene los indicadores LED dispuestos de izquierda a derecha, representando la secuencia del proceso.
+- **Zona central inferior**: muestra el mensaje de estado del proceso o de error.
+- **Zona inferior derecha**: contiene el contador numérico de vasos servidos.
+
+Esta disposición refuerza visualmente el flujo del proceso: el operario comienza en la izquierda (inicia el sistema), sigue el avance de los pasos con los LEDs y finaliza observando el estado y el conteo.
+
+### 3.2 Organización y agrupación de elementos
+
+- **Botón INICIAR**
+  - Ubicado solo, separado del resto de elementos para evitar activaciones accidentales.
+  - Color contrastante para destacarse como la acción principal.
+
+- **Indicadores LED**
+  - Alineados horizontalmente.
+  - Mismo tamaño pero diferenciados por color y función.
+  - Orden secuencial:
+    1. Dispensador de vaso
+    2. Válvula de agua
+    3. Dispensador de café
+    4. Agitador
+    5. Motor de entrega
+
+- **Campo de texto del estado**
+  - Ubicado debajo de los LEDs.
+  - Letra grande y color neutro para mensajes informativos.
+  - Variable actualizada dinámicamente (`PASO_ACTUAL`).
+
+- **Mensaje de error**
+  - Se muestra en el mismo campo que el estado.
+  - Texto en **rojo brillante** cuando se detecta un error (por ejemplo, falta de vaso).
+  - Alta visibilidad.
+
+- **Contador de vasos servidos**
+  - Ubicado en la esquina inferior derecha.
+  - Número grande y fácilmente visible.
+  - Muestra el valor de la variable `VASOS_SERVIDOS`.
+
+### 3.3 Jerarquía visual
+
+Se sigue una jerarquía visual clara para guiar la atención del usuario:
+
+- **Acciones importantes** como el botón INICIAR están aisladas y resaltadas.
+- **Indicadores de estado** están agrupados y organizados de forma secuencial.
+- **Mensajes informativos y de error** están centrados y tienen diseño legible.
+- **Errores** utilizan colores agresivos (rojo) para destacarse.
+
+### 3.4 Consideraciones estéticas y funcionales
+
+- **Paleta de colores estándar:**
+  - Verde: activo o en marcha.
+  - Amarillo: en proceso.
+  - Azul: líquidos (agua caliente).
+  - Rojo: error o estado crítico.
+
+- **Distribución proporcional:**
+  - Se evita la saturación visual.
+  - Buena separación entre secciones funcionales.
+
+- **Retroalimentación dinámica:**
+  - Cambios de color o estado visual cuando una variable cambia.
+  - LED encendido/apagado refleja activación de componentes.
+## 5. Relación entre el HMI y el ciclo del proceso
+
+El HMI está directamente sincronizado con el ciclo secuencial de la lógica Ladder programada en el PLC. Cada transición del proceso tiene una representación visual específica que le permite al usuario identificar con claridad en qué etapa se encuentra la máquina y qué componentes están activos.
+
+### Relación paso a paso
+
+| Paso en el ciclo lógico        | Componente HMI activo                           | Descripción visual                                 |
+|-------------------------------|--------------------------------------------------|----------------------------------------------------|
+| Verificación de vaso          | Campo de texto `PASO_ACTUAL`: "Esperando vaso..." | Se espera una señal HIGH del sensor de vaso       |
+| Dispensador de vasos activo   | LED `DISPENSADOR_VASOS` encendido               | Se ilumina el LED verde correspondiente            |
+| Válvula de agua activa        | LED `VALVULA_AGUA` encendido                    | LED azul indica el paso de agua caliente           |
+| Dispensador de café activo    | LED `DISPENSADOR_CAFE` encendido                | LED ámbar señala dispensación de café molido       |
+| Agitador activo               | LED `AGITADOR` encendido                        | LED amarillo indica agitación en curso             |
+| Motor de entrega final activo | LED `SERVIR_CAFE` encendido                     | LED rojo muestra servicio del café final           |
+| Fin de proceso                | `VASOS_SERVIDOS` incrementa +1                  | El contador visible en el HMI se actualiza         |
+
+Esta sincronización asegura que el operador pueda seguir el estado del sistema paso a paso sin necesidad de intervenir directamente ni interpretar estados internos complejos.
+
+---
+
+## 6. Variables utilizadas en el HMI
+
+A continuación se presenta una tabla que resume las variables que son visibles o manipuladas desde el HMI, junto con su tipo de dato y su función en el sistema:
+
+| Variable            | Tipo      | Rol en el sistema                        | Componente HMI vinculado               |
+|---------------------|-----------|------------------------------------------|----------------------------------------|
+| `INICIAR`           | `BOOL`    | Ordena iniciar el proceso                | Botón de INICIO                        |
+| `SENSOR_VASO`       | `BOOL`    | Indica presencia de vaso                 | Lógica de control / validación inicial |
+| `ERROR_VASO`        | `BOOL`    | Señala error por vaso ausente            | Mensaje de error en pantalla           |
+| `DISPENSADOR_VASOS` | `BOOL`    | Activa el servomotor del dispensador     | LED verde                              |
+| `VALVULA_AGUA`      | `BOOL`    | Activa la bomba de agua caliente         | LED azul                               |
+| `DISPENSADOR_CAFE`  | `BOOL`    | Activa dispensador de café               | LED ámbar                              |
+| `AGITADOR`          | `BOOL`    | Activa el motor del agitador             | LED amarillo                           |
+| `SERVIR_CAFE`       | `BOOL`    | Activa motor para servir café            | LED rojo                               |
+| `PASO_ACTUAL`       | `STRING`  | Describe el paso actual en ejecución     | Texto informativo                      |
+| `VASOS_SERVIDOS`    | `INT`     | Contador de vasos correctamente servidos | Campo numérico                         |
+
+Todas estas variables están conectadas directamente desde el entorno de visualización de CODESYS mediante enlaces nativos, permitiendo actualizaciones en tiempo real y control bidireccional en algunos casos.
+
