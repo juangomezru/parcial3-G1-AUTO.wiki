@@ -1,3 +1,11 @@
+
+![image](https://github.com/user-attachments/assets/21910fb8-ce6c-4767-bc81-ec788ac61ed5)
+![image](https://github.com/user-attachments/assets/a9caf197-86ba-4271-9bbb-844773205fb0)
+![image](https://github.com/user-attachments/assets/ae6bb3b8-eb18-444e-818d-e19f812d4db4)
+![image](https://github.com/user-attachments/assets/9d2f7bb8-d83b-4006-910f-bad1d2bad7de)
+![image](https://github.com/user-attachments/assets/3634a654-4005-4cd5-b1ac-1eeaa825ce94)
+![image](https://github.com/user-attachments/assets/ff263c59-2206-4c88-9e6a-22b8a10fd135)
+
 ## 1. Propósito del HMI
 
 El HMI (Interfaz Hombre-Máquina) fue diseñado con el objetivo de proporcionar una herramienta visual interactiva que permita al usuario **supervisar, controlar y diagnosticar en tiempo real** el funcionamiento del sistema automatizado de preparación de café. Su propósito es facilitar la **comprensión y validación** del proceso automatizado, asegurando que cada etapa sea monitoreada y ejecutada correctamente, y que cualquier fallo pueda ser identificado y corregido con rapidez.
