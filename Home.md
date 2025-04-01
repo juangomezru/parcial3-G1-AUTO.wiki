@@ -38,6 +38,6 @@ Para este proyecto utilizaremos el sistema de referencia descrito en clase [1], 
 ## 📑 Contenido
 
 1. [Requerimientos del Sistema](./1.--Diseño-y-levantamiento-de-requerimientos.)
-2. [Diseño del HMI](./diseno-hmi)
-3. [Implementación OpenPLC](./implementacion)
+2. [Diseño del HMI](./2-Diseño-HMI)
+3. [Implementación OpenPLC](./3.--Implementación-en-OpenPLC.)
 5. [Conclusiones](./conclusiones)
