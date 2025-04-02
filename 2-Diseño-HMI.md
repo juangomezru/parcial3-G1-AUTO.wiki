@@ -6,213 +6,159 @@
 ![image](https://github.com/user-attachments/assets/3634a654-4005-4cd5-b1ac-1eeaa825ce94)
 ![image](https://github.com/user-attachments/assets/ff263c59-2206-4c88-9e6a-22b8a10fd135)
 
-## 1. Propósito del HMI
+# 1. Propósito del HMI
 
-El HMI (Interfaz Hombre-Máquina) fue diseñado con el objetivo de proporcionar una herramienta visual interactiva que permita al usuario **supervisar, controlar y diagnosticar en tiempo real** el funcionamiento del sistema automatizado de preparación de café. Su propósito es facilitar la **comprensión y validación** del proceso automatizado, asegurando que cada etapa sea monitoreada y ejecutada correctamente, y que cualquier fallo pueda ser identificado y corregido con rapidez.
+El HMI (Interfaz Hombre-Máquina) fue diseñado con el objetivo de proporcionar una herramienta visual interactiva que permita al operario supervisar, controlar y monitorear en tiempo real el funcionamiento del sistema automatizado de preparación de café. Este sistema combina varios subsistemas de control secuencial, cada uno representado gráficamente en el entorno HMI para ofrecer retroalimentación inmediata al usuario.
 
-### ¿Por qué se desarrolló en CODESYS?
+El propósito principal del HMI es permitir una interacción intuitiva entre el operador humano y la lógica de control programada en el PLC. A través del HMI, el usuario puede activar el proceso de preparación de café, observar los tiempos asociados a cada fase y, si es necesario, cancelar el ciclo en curso. Al estar integrado con los temporizadores y condiciones lógicas del programa Ladder, el HMI refleja el estado operativo con una visualización coherente con el flujo físico del sistema.
 
-El desarrollo del HMI se realizó en **CODESYS** (Control Development System) debido a las siguientes razones técnicas y funcionales:
+## ¿Por qué se desarrolló en CODESYS?
 
-#### 1.1. Integración nativa con el entorno PLC
+El desarrollo del HMI se realizó en CODESYS (Control Development System) debido a su versatilidad, compatibilidad con estándares internacionales y su capacidad para integrar de forma nativa la visualización con la lógica de control.
 
-CODESYS permite la creación de visualizaciones HMI directamente dentro del mismo entorno de desarrollo donde se programa el PLC en lenguaje Ladder (LD). Esto garantiza:
+### 1.1. Integración nativa con el entorno PLC
 
-- Sincronización inmediata entre las variables del HMI y las variables del programa lógico.
-- Eliminación de capas intermedias o protocolos adicionales (como OPC UA, Modbus, etc.).
-- Reducción de errores de comunicación y mejora del tiempo de respuesta.
+CODESYS permite diseñar interfaces HMI dentro del mismo entorno de programación del PLC. Esto garantiza:
 
-#### 1.2. Compatibilidad con el estándar IEC 61131-3
+- Sincronización directa y sin latencia entre las variables visualizadas y el estado interno del controlador lógico programable.
+- Eliminación de la necesidad de protocolos externos como OPC-UA, Modbus TCP/IP u otros para enlazar lógica y visualización.
+- Facilidad para pruebas, depuración y simulación conjunta de los subsistemas lógico y gráfico.
 
-CODESYS es compatible con el estándar internacional **IEC 61131-3** para programación de controladores lógicos programables, permitiendo el uso de múltiples lenguajes (LD, ST, FBD, SFC). Esto lo convierte en una herramienta ideal para **entornos académicos e industriales**, donde se busca enseñar bajo estándares reales de automatización.
+### 1.2. Compatibilidad con el estándar IEC 61131-3
 
-#### 1.3. Visualizaciones tipo SCADA embebidas
+CODESYS soporta los cinco lenguajes de programación definidos por el estándar IEC 61131-3, lo que lo hace apto tanto para uso académico como industrial. En este caso se utilizó el lenguaje Ladder (LD) para representar la lógica secuencial del sistema.
 
-El sistema de visualización de CODESYS permite diseñar interfaces gráficas directamente en el proyecto sin necesidad de software adicional. Estas visualizaciones tipo SCADA permiten:
+### 1.3. Visualizaciones tipo SCADA embebidas
 
-- Uso de botones, indicadores LED, displays digitales, gráficos de tendencia, barras de progreso, entre otros.
-- Vinculación directa con variables del PLC por nombre, sin necesidad de mapeo externo.
-- Simulación visual en paralelo con la ejecución lógica del PLC.
-## 2. Arquitectura del HMI
+La funcionalidad SCADA embebida de CODESYS permite:
 
-El HMI desarrollado en CODESYS para este sistema de preparación automática de café sirve como interfaz de supervisión, control y diagnóstico del proceso completo. Está construido utilizando la herramienta de *Visualización* nativa del entorno CODESYS, la cual permite crear gráficos vinculados directamente a variables del PLC.
-
-Esta interfaz está diseñada para ser usada por un operario sin conocimientos técnicos, por lo que su estructura gráfica es sencilla, con componentes bien diferenciados, indicadores visuales claros y mensajes comprensibles.
-
-### 2.1 Componentes visuales implementados
-
-En los videos del proyecto se identifican los siguientes elementos en la visualización:
-
-#### 1. Botón de INICIO
-- **Ubicación:** parte izquierda de la pantalla.
-- **Tipo:** botón pulsador con retroalimentación visual.
-- **Variable vinculada:** `INICIAR : BOOL`.
-- **Función:** inicia el proceso automatizado si se detecta la presencia del vaso.
-
-#### 2. Indicadores LED virtuales
-Dispuestos en una fila horizontal cerca del centro superior de la pantalla. Cada LED se ilumina cuando el componente correspondiente está activo.
-
-- **DISPENSADOR DE VASOS**
-  - Color: verde.
-  - Variable: `DISPENSADOR_VASOS`.
-
-- **VÁLVULA DE AGUA**
-  - Color: azul o verde.
-  - Variable: `VALVULA_AGUA`.
-
-- **DISPENSADOR DE CAFÉ**
-  - Color: marrón o ámbar.
-  - Variable: `DISPENSADOR_CAFE`.
-
-- **AGITADOR**
-  - Color: amarillo.
-  - Variable: `AGITADOR`.
-
-- **ENTREGA FINAL**
-  - Color: rojo.
-  - Variable: `SERVIR_CAFE`.
-
-#### 3. Campo de texto del estado del proceso
-- **Ubicación:** debajo de los LEDs.
-- **Contenido:** mensajes como "Esperando vaso...", "Dispensando agua caliente", "Agitando mezcla", etc.
-- **Variable vinculada:** `PASO_ACTUAL : STRING`.
-
-#### 4. Mensaje de error en pantalla
-- **Color:** rojo brillante.
-- **Texto:** "ERROR: No se detecta vaso".
-- **Condición:** aparece si `SENSOR_VASO = FALSE`.
-- **Variable de control:** `ERROR_VASO : BOOL`.
-
-#### 5. Contador de vasos servidos
-- **Ubicación:** parte inferior derecha.
-- **Tipo:** campo numérico entero.
-- **Variable vinculada:** `VASOS_SERVIDOS : INT`.
-
-#### 6. Diseño limpio y jerarquizado
-- Botones y LEDs agrupados por funcionalidad.
-- Mensajes importantes con alto contraste visual.
-- Jerarquía gráfica clara: el flujo del proceso va de izquierda a derecha.
+- Diseñar pantallas visuales con componentes interactivos como botones, etiquetas, barras de progreso, medidores y temporizadores.
+- Asignar directamente variables internas del PLC a objetos gráficos sin mapeo intermedio.
+- Ejecutar simulaciones donde el comportamiento visual refleja con precisión el flujo del programa.
 
 ---
 
-### 2.2 Flujo de interacción usuario-sistema
+# 2. Arquitectura del HMI
 
-1. El operario presiona el botón **INICIAR** (`INICIAR := TRUE`).
-2. El PLC consulta el sensor de vaso (`SENSOR_VASO`).
-   - Si el vaso **no está presente**, se activa `ERROR_VASO`, aparece el mensaje de error y el sistema se bloquea.
-3. Si el vaso **está presente**, el sistema:
-   - Activa secuencialmente las salidas.
-   - Enciende cada LED correspondiente en el HMI.
-   - Actualiza `PASO_ACTUAL` con el mensaje del paso en curso.
-4. Al finalizar:
-   - Se incrementa `VASOS_SERVIDOS`.
-   - El sistema vuelve al estado inicial, esperando nuevo ciclo.
-## 3. Diseño gráfico del HMI
+El HMI de la máquina de café está estructurado como una representación visual del proceso automatizado, orientado al usuario final. La interfaz ilustra componentes clave como los dispensadores de café y agua, el mezclador central, y la entrega al vaso final. Cada componente está vinculado a una variable interna del PLC.
 
-El diseño gráfico del HMI fue cuidadosamente estructurado para facilitar la operación por parte del usuario, ofreciendo una interfaz limpia, jerarquizada y funcional. Cada componente fue ubicado estratégicamente para representar visualmente el flujo lógico del proceso automatizado de preparación de café.
+El diseño de esta interfaz busca simplificar el uso y aumentar la confiabilidad del sistema, eliminando ambigüedades y brindando al usuario información clara sobre el estado del proceso.
 
-### 3.1 Estructura general de la interfaz
+## 2.1 Componentes visuales implementados
 
-La pantalla de visualización está organizada de forma **horizontal y centrada**, dividiendo las funciones principales en bloques bien diferenciados:
+1. **Botón de INICIO (verde)**
+   - **Ubicación:** parte inferior izquierda de la interfaz.
+   - **Tipo de control:** pulsador digital.
+   - **Variable vinculada:** `START_MACHINE : BOOL`
+   - **Función:** inicia la secuencia completa de preparación de café al activarse la lógica Ladder.
 
-- **Zona izquierda**: contiene el botón de inicio del proceso.
-- **Zona central superior**: contiene los indicadores LED dispuestos de izquierda a derecha, representando la secuencia del proceso.
-- **Zona central inferior**: muestra el mensaje de estado del proceso o de error.
-- **Zona inferior derecha**: contiene el contador numérico de vasos servidos.
+2. **Botón de CANCELAR (rojo)**
+   - **Ubicación:** parte inferior derecha.
+   - **Variable vinculada:** `STOP : BOOL`
+   - **Función:** genera una condición de parada inmediata que desactiva todas las salidas y reinicia el sistema a estado de espera.
 
-Esta disposición refuerza visualmente el flujo del proceso: el operario comienza en la izquierda (inicia el sistema), sigue el avance de los pasos con los LEDs y finaliza observando el estado y el conteo.
+3. **Botón de SERVIR VASO (ON/OFF)**
+   - **Ubicación funcional:** se activa dentro del ciclo cuando el usuario decide servir el contenido mezclado al vaso.
+   - **Variable vinculada:** `ON_OFF : BOOL`
+   - **Función:** permite realizar la acción de entrega final del café preparado.
 
-### 3.2 Organización y agrupación de elementos
+4. **Indicadores visuales de flujo**
+   - Cajas etiquetadas como "CAFÉ", "AGUA" y "MIXER" representan el flujo físico de los ingredientes y el proceso de mezcla. 
+   - Se iluminan o activan según la etapa activa del proceso.
 
-- **Botón INICIAR**
-  - Ubicado solo, separado del resto de elementos para evitar activaciones accidentales.
-  - Color contrastante para destacarse como la acción principal.
+5. **Indicadores de tiempos de proceso**
+   - Elementos gráficos muestran los temporizadores de cada etapa del proceso:
+     - `TIEMPO CAFÉ`: tiempo durante el cual se activa la válvula de café.
+     - `TIEMPO AGUA`: tiempo de dispensación de agua caliente.
+     - `TIEMPO MEZCLA`: tiempo en que el mezclador permanece activo.
 
-- **Indicadores LED**
-  - Alineados horizontalmente.
-  - Mismo tamaño pero diferenciados por color y función.
-  - Orden secuencial:
-    1. Dispensador de vaso
-    2. Válvula de agua
-    3. Dispensador de café
-    4. Agitador
-    5. Motor de entrega
+## 2.2 Flujo de interacción usuario-sistema
 
-- **Campo de texto del estado**
-  - Ubicado debajo de los LEDs.
-  - Letra grande y color neutro para mensajes informativos.
-  - Variable actualizada dinámicamente (`PASO_ACTUAL`).
-
-- **Mensaje de error**
-  - Se muestra en el mismo campo que el estado.
-  - Texto en **rojo brillante** cuando se detecta un error (por ejemplo, falta de vaso).
-  - Alta visibilidad.
-
-- **Contador de vasos servidos**
-  - Ubicado en la esquina inferior derecha.
-  - Número grande y fácilmente visible.
-  - Muestra el valor de la variable `VASOS_SERVIDOS`.
-
-### 3.3 Jerarquía visual
-
-Se sigue una jerarquía visual clara para guiar la atención del usuario:
-
-- **Acciones importantes** como el botón INICIAR están aisladas y resaltadas.
-- **Indicadores de estado** están agrupados y organizados de forma secuencial.
-- **Mensajes informativos y de error** están centrados y tienen diseño legible.
-- **Errores** utilizan colores agresivos (rojo) para destacarse.
-
-### 3.4 Consideraciones estéticas y funcionales
-
-- **Paleta de colores estándar:**
-  - Verde: activo o en marcha.
-  - Amarillo: en proceso.
-  - Azul: líquidos (agua caliente).
-  - Rojo: error o estado crítico.
-
-- **Distribución proporcional:**
-  - Se evita la saturación visual.
-  - Buena separación entre secciones funcionales.
-
-- **Retroalimentación dinámica:**
-  - Cambios de color o estado visual cuando una variable cambia.
-  - LED encendido/apagado refleja activación de componentes.
-## 5. Relación entre el HMI y el ciclo del proceso
-
-El HMI está directamente sincronizado con el ciclo secuencial de la lógica Ladder programada en el PLC. Cada transición del proceso tiene una representación visual específica que le permite al usuario identificar con claridad en qué etapa se encuentra la máquina y qué componentes están activos.
-
-### Relación paso a paso
-
-| Paso en el ciclo lógico        | Componente HMI activo                           | Descripción visual                                 |
-|-------------------------------|--------------------------------------------------|----------------------------------------------------|
-| Verificación de vaso          | Campo de texto `PASO_ACTUAL`: "Esperando vaso..." | Se espera una señal HIGH del sensor de vaso       |
-| Dispensador de vasos activo   | LED `DISPENSADOR_VASOS` encendido               | Se ilumina el LED verde correspondiente            |
-| Válvula de agua activa        | LED `VALVULA_AGUA` encendido                    | LED azul indica el paso de agua caliente           |
-| Dispensador de café activo    | LED `DISPENSADOR_CAFE` encendido                | LED ámbar señala dispensación de café molido       |
-| Agitador activo               | LED `AGITADOR` encendido                        | LED amarillo indica agitación en curso             |
-| Motor de entrega final activo | LED `SERVIR_CAFE` encendido                     | LED rojo muestra servicio del café final           |
-| Fin de proceso                | `VASOS_SERVIDOS` incrementa +1                  | El contador visible en el HMI se actualiza         |
-
-Esta sincronización asegura que el operador pueda seguir el estado del sistema paso a paso sin necesidad de intervenir directamente ni interpretar estados internos complejos.
+1. El operador acciona el botón `START_MACHINE`, iniciando el ciclo programado en el PLC.
+2. Se activa la dispensación de café durante el tiempo especificado por la variable `ET_Cafe`.
+3. Luego se acciona la salida de agua caliente controlada por el temporizador `ET_Agua`.
+4. Ambos ingredientes convergen en el componente `MIXER`, activado durante el período definido por `ET_Coff`.
+5. Una vez finalizado el proceso de mezcla, el operador puede presionar el botón `ON_OFF` para completar el ciclo sirviendo el café en el vaso.
+6. En caso de emergencia o error, `STOP` detiene inmediatamente el proceso, apagando salidas y reiniciando el sistema.
 
 ---
 
-## 6. Variables utilizadas en el HMI
+# 3. Diseño gráfico del HMI
 
-A continuación se presenta una tabla que resume las variables que son visibles o manipuladas desde el HMI, junto con su tipo de dato y su función en el sistema:
+## 3.1 Estructura general de la interfaz
 
-| Variable            | Tipo      | Rol en el sistema                        | Componente HMI vinculado               |
-|---------------------|-----------|------------------------------------------|----------------------------------------|
-| `INICIAR`           | `BOOL`    | Ordena iniciar el proceso                | Botón de INICIO                        |
-| `SENSOR_VASO`       | `BOOL`    | Indica presencia de vaso                 | Lógica de control / validación inicial |
-| `ERROR_VASO`        | `BOOL`    | Señala error por vaso ausente            | Mensaje de error en pantalla           |
-| `DISPENSADOR_VASOS` | `BOOL`    | Activa el servomotor del dispensador     | LED verde                              |
-| `VALVULA_AGUA`      | `BOOL`    | Activa la bomba de agua caliente         | LED azul                               |
-| `DISPENSADOR_CAFE`  | `BOOL`    | Activa dispensador de café               | LED ámbar                              |
-| `AGITADOR`          | `BOOL`    | Activa el motor del agitador             | LED amarillo                           |
-| `SERVIR_CAFE`       | `BOOL`    | Activa motor para servir café            | LED rojo                               |
-| `PASO_ACTUAL`       | `STRING`  | Describe el paso actual en ejecución     | Texto informativo                      |
-| `VASOS_SERVIDOS`    | `INT`     | Contador de vasos correctamente servidos | Campo numérico                         |
+- **Parte superior:** visualización de los ingredientes (CAFÉ y AGUA).
+- **Centro:** componente visual MIXER que actúa como elemento de integración de ingredientes.
+- **Inferior:** ilustración del vaso de salida, acompañado de los botones de control.
+
+## 3.2 Organización y agrupación de elementos
+
+- Distribución vertical del proceso: entrada de ingredientes, procesamiento y salida.
+- Separación clara entre componentes visuales y elementos de control.
+
+## 3.3 Jerarquía visual
+
+- Botones de acción principales están destacados mediante colores estándar (verde para iniciar, rojo para cancelar).
+- Cada etapa del proceso se activa con una retroalimentación visual clara.
+
+---
+
+# 4. Variables utilizadas en el HMI
+
+A continuación se presenta la tabla actualizada de variables globales utilizadas en el HMI, declaradas en el archivo `VAR_GLOBAL` del proyecto en CODESYS. Todas las variables tienen un propósito específico dentro del proceso secuencial automatizado:
+
+| Variable Global     | Tipo  | Rol en el sistema                        | Componente HMI vinculado         |
+|---------------------|-------|------------------------------------------|----------------------------------|
+| `START_MACHINE`     | BOOL  | Inicia el proceso automatizado           | Botón verde de INICIO            |
+| `STOP`              | BOOL  | Detiene el proceso y reinicia sistema    | Botón rojo de CANCELAR           |
+| `ON_OFF`            | BOOL  | Activa la entrega final del café         | Funcionalidad de SERVIR VASO     |
+| `ET_Cafe`           | TIME  | Tiempo de activación de cafetera         | Indicador de TIEMPO CAFÉ         |
+| `ET_Agua`           | TIME  | Tiempo de dispensación de agua caliente  | Indicador de TIEMPO AGUA         |
+| `ET_Coff`           | TIME  | Tiempo de activación del mezclador       | Indicador de TIEMPO MEZCLA       |
 
 Todas estas variables están conectadas directamente desde el entorno de visualización de CODESYS mediante enlaces nativos, permitiendo actualizaciones en tiempo real y control bidireccional en algunos casos.
+
+## 4.1 Relación de variables entre el PLC y las variables globales
+
+Esta sección presenta una correspondencia entre las variables físicas del sistema de automatización (entradas/salidas reales del PLC y marcas internas) y las variables globales utilizadas en la programación con CODESYS.
+
+En los sistemas de control automatizado, es fundamental establecer un **mapeo claro** entre el hardware físico y el entorno lógico del software. Esto permite una correcta sincronización entre lo que ocurre en el proceso físico (como abrir una válvula o activar un motor) y la lógica de control programada en el PLC.
+
+Las variables del PLC pueden clasificarse en:
+- **Entradas digitales (I):** dispositivos como botones o sensores.
+- **Salidas digitales (Q):** dispositivos como válvulas, motores o LEDs.
+- **Variables internas (IR):** marcas o relés internos utilizados en la lógica de control.
+- **Temporizadores (TON), contadores (CTU):** herramientas de programación para eventos temporales o repetitivos.
+
+### Tabla de relación entre hardware y software
+
+| Variable PLC (Wiki) | Variable Global en CODESYS | Descripción técnica                                                 |
+|---------------------|-----------------------------|----------------------------------------------------------------------|
+| `I00_CUP`           | `CUP_OUTLET`                | Botón de detección o habilitación del vaso                          |
+| `I01_START`         | `START_MACHINE`             | Pulsador de arranque para iniciar el ciclo de preparación           |
+| `I02_STOP`          | `STOP`                      | Pulsador de paro de emergencia o cancelación                        |
+| `I03_SENSOR`        | `SENSOR_1`                  | Sensor de nivel o presencia del vaso                                |
+| `Q00_SER1`          | `WATER_FILL`                | Activación del servomotor de agua                                   |
+| `Q01_SER2`          | `BEANS_FILL`                | Activación del servomotor para café molido                          |
+| `Q02_LED1`          | `ON_LIGHT`                  | LED indicador de sistema en marcha                                  |
+| `Q03_LED2`          | `OFF_LIGHT`                 | LED indicador de sistema detenido                                   |
+| `Q04_VALVE1`        | `HOT_WATER_OUTLET`          | Salida digital para válvula de agua caliente                        |
+| `Q05_VALVE2`        | `COFFEE_OUTLET`             | Salida digital para válvula de café                                 |
+| `Q06_MIX`           | `SHAKER`                    | Activación del motor agitador                                       |
+| `Q07_VALVE3`        | `MIX_COFFE`                 | Salida para válvula auxiliar de mezcla final                        |
+| `Q08_CUPS`          | `CUP_FILL`                  | Control o conteo de vasos dispensados                               |
+| `IR1`               | `POSITIVE_EDGE`             | Relé interno usado para detección de flanco ascendente              |
+| `IR2`               | `COFEE_READY`               | Marca interna que indica que el café está listo                     |
+| `IR3`               | `COFEE_READY_OUTLET`        | Salida lógica interna para control de entrega de café               |
+| `IR4`               | `FINISH_PROCESS`            | Bandera de proceso finalizado                                       |
+| `IR5`               | `ON`                        | Variable interna para mantener encendido el sistema                 |
+| `IR6`               | `tag_1`                     | Variable de control auxiliar del ciclo                              |
+| `TIME_CUP`          | `HOT_WATER_TIMER0`          | Temporizador relacionado con el llenado del vaso                    |
+| `TON0`              | `ET_Cafe`                   | Temporizador para control del tiempo de salida de café              |
+| `TON1`              | `ET_Agua`                   | Temporizador que gestiona el paso de agua caliente                  |
+| `TON2`              | `ET_Coff`                   | Temporizador que controla el tiempo de mezcla                       |
+| `CTU0`              | `COFFE_SERVED`              | Contador de vasos servidos acumulados durante la operación          |
+
+> Estas variables permiten mantener una trazabilidad clara entre el diseño del sistema físico (PLC y actuadores) y la lógica desarrollada en el entorno CODESYS, alineada con buenas prácticas en sistemas embebidos y automatización industrial.
+
 
